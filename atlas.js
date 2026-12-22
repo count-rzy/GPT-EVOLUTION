@@ -360,8 +360,12 @@
     const w=field.clientWidth;
     const mobile=mobileMedia.matches;
     const view=Math.max(360,$('#measure').offsetHeight);
-    // Keep space for the branches on landscape phones and wide monitors.
-    const h=Math.round(mobile ? Math.max(3610,view*5.7,w*5.25) : Math.max(4210,view*6.6,w*2.8));
+    // Stretch the continuous plate vertically while preserving its full-width composition.
+    const baseHeight=mobile ? Math.max(3610,view*5.7,w*5.25) : Math.max(4210,view*6.6,w*2.8);
+    // On ultrawide displays the diagonal threads need a little more vertical
+    // room to gain the same length as the steeper threads on narrower screens.
+    const wideAllowance=mobile ? 0 : Math.max(0,3.4-baseHeight/w)/6;
+    const h=Math.round(baseHeight*(1.75+wideAllowance));
     if(!w) return;
     const changed=size[0]!==w || size[1]!==h || size[2]!==mobile || size[3]!==view;
     if(changed) {

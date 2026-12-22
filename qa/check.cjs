@@ -186,7 +186,11 @@ async function check(browser, url, width, height, reducedMotion) {
   }
   await page.evaluate(() => scrollTo(0,document.documentElement.scrollHeight));
   await page.waitForFunction(() => document.querySelector('#aperture').dataset.step === '80');
-  await page.evaluate(() => scrollTo(0,document.documentElement.scrollHeight-innerHeight*1.5));
+  await page.evaluate(() => {
+    const aperture = document.querySelector('#aperture');
+    const center = aperture.getBoundingClientRect().top + aperture.getBoundingClientRect().height / 2;
+    scrollTo(0, scrollY + center - innerHeight * .85);
+  });
   if (reducedMotion !== 'reduce') {
     await page.waitForFunction(() => Number(document.querySelector('#aperture').dataset.step)<72);
   } else {
