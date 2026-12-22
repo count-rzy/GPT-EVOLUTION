@@ -347,7 +347,7 @@ const Current = (() => {
           const d=Math.hypot(dx,dy);
           const force=smooth(1-d/radius)*strength;
           const push=force*Math.min(56,1.65*d)/Math.max(1,d);
-          ctx.fillStyle='rgba(38,43,49,'+(.27+.34*force)+')';
+          ctx.fillStyle='rgba(38,43,49,'+(.22+.39*force)+')';
           ctx.beginPath();
           ctx.arc(gx+dx*push,gy+dy*push,1.32+.85*force,0,2*Math.PI);
           ctx.fill();
