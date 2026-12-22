@@ -200,7 +200,10 @@ async function check(browser, url, width, height, reducedMotion) {
     await centerMarker(node(name));
     for (const id of models) await centerMarker(model('#nodes', id));
   }
-  await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
+  await page.evaluate(() => window.scrollTo({
+    top:parseFloat(document.querySelector('#atlas').style.getPropertyValue('--entry-top')),
+    behavior:'instant'
+  }));
   await settledMap();
   await activate(control('#about-link'));
   await page.waitForSelector('#about[open]');
@@ -233,9 +236,17 @@ async function check(browser, url, width, height, reducedMotion) {
   assert.equal(await page.locator('#scale').textContent(), '100%');
   await activate(control('#index-link'));
   await state('#index');
-  assert.equal(await page.locator('.index-row:visible').count(), branches.size + ids.length);
-  await checkLinks('#directory', ids);
+  const earlyIds=['gpt-5','gpt-5.1','gpt-5.2','gpt-5.3','gpt-5.3-instant','gpt-5.3-codex','gpt-5.4','gpt-5.5'];
+  assert.equal(await page.locator('.index-row:visible').count(), branches.size + ids.length + earlyIds.length);
+  await checkLinks('#directory', [...earlyIds,...ids]);
   const search = page.locator('#directory input[type="search"]');
+  await search.fill('5.1');
+  await checkLinks('#directory',['gpt-5.1']);
+  await search.press('Enter');
+  await page.waitForURL('**#gpt-5.1');
+  assert.equal(await page.locator('#early-title').innerText(),'GPT-5.1');
+  await activate(control('#early-record form button'));
+  await state('#index');
   await search.fill('terra');
   await checkLinks('#directory', ['gpt-5.6-terra', 'gpt-6.1-terra']);
   await search.fill('Аномалия');
@@ -243,7 +254,7 @@ async function check(browser, url, width, height, reducedMotion) {
   await search.fill('gpt-6.3-astra-healthcare');
   await checkLinks('#directory', [latest]);
   await search.fill('');
-  await checkLinks('#directory', ids);
+  await checkLinks('#directory', [...earlyIds,...ids]);
   await activate(model('#directory', latest));
   await state('#astra');
   await home();
