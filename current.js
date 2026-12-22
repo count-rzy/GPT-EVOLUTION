@@ -269,6 +269,7 @@ const Current = (() => {
       if(!layout || !canvas.isConnected) return;
       target=window.scrollY;
       navigate(target);
+      magnetic.scroll(target);
       if(reduced) return;
       if(Math.abs(target-position)>view*.72) position=target;
       if(!frame) frame=requestAnimationFrame(paint);
@@ -318,9 +319,9 @@ const Current = (() => {
     climate.after(sheet);
     const ctx=sheet.getContext('2d');
     const fine=matchMedia('(hover:hover) and (pointer:fine)');
-    const spacing=23, radius=142;
+    const spacing=23, radius=142, scrollScale=.55;
     let frame=0, px=-300, py=-300, aim=0, strength=0;
-    let w=0,h=0,x=px,y=py,ratio=1,last=0,enabled=false;
+    let w=0,h=0,x=px,y=py,ratio=1,last=0,enabled=false,offset=0;
 
     function paint(now) {
       frame=0;
@@ -331,7 +332,8 @@ const Current = (() => {
       if(Math.abs(strength-aim)<.006) strength=aim;
       ctx.setTransform(ratio,0,0,ratio,0,0);
       ctx.clearRect(0,0,w,h);
-      for(let gy=spacing/2;gy<h;gy+=spacing) {
+      // Wrap the lattice by whole rows while keeping the magnet in viewport coordinates.
+      for(let gy=-spacing*2+spacing/2-offset;gy<h+spacing*2;gy+=spacing) {
         for(let gx=spacing/2;gx<w;gx+=spacing) {
           const dx=gx-x,dy=gy-y;
           const d=Math.hypot(dx,dy);
@@ -347,6 +349,12 @@ const Current = (() => {
     }
     function schedule() {
       if(!frame) frame=requestAnimationFrame(paint);
+    }
+    function scroll(y) {
+      const next=(y*scrollScale)%spacing;
+      if(!enabled || next===offset) return;
+      offset=next;
+      schedule();
     }
     function stop() {
       cancelAnimationFrame(frame);
@@ -379,7 +387,7 @@ const Current = (() => {
     },{passive:true});
     document.documentElement.addEventListener('pointerleave',release);
     addEventListener('blur',release);
-    return {show,stop};
+    return {show,stop,scroll};
   }
   return {create};
 })();
