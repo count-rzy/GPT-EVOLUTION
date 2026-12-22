@@ -39,18 +39,42 @@ const Records = (() => {
       '<p>Standard · USD за 1 млн текстовых токенов при вводе до 272 000 токенов включительно. На '+date(checked)+'.</p><dl>'+
       row('Ввод',input)+row('Из кеша',cached)+row('Вывод',output)+'</dl><p>Для более длинных запросов действуют другие ставки. '+external(sources.pricing,'Тарифы OpenAI')+'</p>');
   }
+  function nearbyModel(m) {
+    const neighbors = models.filter(n=>n.family===m.family && n!==m && !n.archive);
+    neighbors.sort((a,b)=>Math.abs(m.g-a.g)-Math.abs(m.g-b.g) || a.g-b.g);
+    const neighbor = neighbors[0];
+    if(!neighbor) return '';
+    const compare = modelLink(neighbor,neighbor.name);
+    let detail;
+    if(m.input!==neighbor.input) {
+      detail = 'Ввод: '+m.input+' у этой модели, '+neighbor.input.toLowerCase()+' у '+compare+'.';
+    } else if(m.effort.includes('none')!==neighbor.effort.includes('none')) {
+      detail = m.effort.includes('none')
+        ? 'В API этой модели есть режим <code>none</code>. У '+compare+' его нет.'
+        : 'В API этой модели нет режима <code>none</code>. У '+compare+' он доступен.';
+    } else if(m.rates[0]!==neighbor.rates[0]) {
+      const rate = n=>'$'+n.rates[0].toLocaleString('ru-RU');
+      detail = 'Стандартный ввод: '+rate(m)+' за 1 млн токенов у этой модели и '+rate(neighbor)+' у '+compare+
+        '. Для запросов до 272 000 входных токенов, на '+date(checked)+'.';
+    } else {
+      detail = 'Ближайшая версия семейства: '+compare+'.';
+    }
+    return '<p class="dossier-neighbor">'+detail+'</p>';
+  }
   function dossier(m) {
     const g = generations[m.g];
     const origin = '#gpt-'+g.version;
+    const apiCaption = m.g===0?'Общий релиз API':'Релиз в журнале API';
+    const release = m.archive?'Сообщение об отсрочке · '+date(m.reported):apiCaption+' · '+date(m.api);
     const heading = '<p class="kicker"><a href="'+origin+'">'+g.name+'</a><span>/</span>'+
       (m.archive?'Архив':'Техническое досье')+'</p><h1 id="model-title" tabindex="-1">'+m.family+'</h1>'+
-      '<p class="role">'+m.role+'</p>';
+      '<p class="dossier-release">'+release+'</p><p class="role">'+m.role+'</p>'+
+      (m.archive?'':nearbyModel(m));
     const spec = m.archive
       ? row('Статус','Выпуск отложен')+row('Сообщение OpenAI',date(m.reported))+
         row('Анонс релиза','Не подтверждён')+row('API и мировой запуск','Даты не подтверждены')+
         row('Назначение и лимиты','Не проверены')+row('Модальности и рассуждение','Не проверены')
       : row('Контекст API',tokens(m.context))+row('Максимальный ответ',tokens(m.maxOutput))+
-        row(m.g===0?'Общий релиз API':'Релиз в журнале API',date(m.api))+
         row('Ввод',m.input)+row('Вывод',m.output)+row('Рассуждение','<span class="effort">'+m.effort.join(' · ')+'</span>');
     const nextTo = n=>modelLink(n,n.name+(n.archive?' · архив':''));
     const siblings = models.filter(n=>n.g===m.g && n!==m);

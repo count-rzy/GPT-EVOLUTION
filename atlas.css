@@ -365,6 +365,20 @@ body:has(dialog[open]) {overflow:hidden}
 #dossier .kicker {flex-wrap:wrap}
 #dossier h1 {font-size:clamp(64px,6.25vw,104px);margin:9px 0 12px}
 #dossier .role {font-size:clamp(15px,1.15vw,19px);color:#414750;line-height:1.53;max-width:42em}
+#dossier .dossier-release {
+  margin:0 0 14px;color:var(--accent);
+  font:600 clamp(11px,.91vw,14px)/1.45 var(--mono);font-variant-numeric:tabular-nums;
+}
+.dossier-neighbor {
+  margin:16px 0 0;padding:3px 0 3px 14px;line-height:1.55;
+  max-width:40em;font-size:clamp(13px,1vw,16px);color:var(--muted);
+  border-left:2px solid color-mix(in srgb,var(--accent) 59%,transparent);
+}
+.dossier-neighbor a {
+  color:var(--ink);font-weight:650;text-decoration:underline;
+  text-decoration-color:color-mix(in srgb,var(--accent) 55%,transparent);
+  text-underline-offset:3px;
+}
 #dossier .specs {margin:22px 0 0;border-top-color:color-mix(in srgb,var(--accent) 55%,transparent)}
 #dossier .specs>div {padding:9px 0;line-height:1.35}
 #dossier dd {max-width:65%}
