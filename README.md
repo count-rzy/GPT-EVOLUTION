@@ -1,3 +1,5 @@
+<p align="center"><strong><a href="https://count-rzy.github.io/GPT-EVOLUTION/">Открыть атлас на GitHub Pages ↗</a></strong></p>
+
 <p align="center"><img src="mark.svg" width="44" alt=""></p>
 
 <h1 align="center">GPT // EVOLUTION</h1>
