@@ -1,6 +1,6 @@
 // A moving layer the size of the viewport sits over the permanent engraving.
-// It follows real scroll coordinates. Wheel, touch and keyboard retain their
-// browser defaults, and every stop stays usable without this layer.
+// It follows real scroll coordinates. Touch and keyboard retain native
+// scrolling, and every stop stays usable without the highlights.
 const Current = (() => {
   const clamp = x=>Math.min(1,Math.max(0,x));
   const smooth = x=>{const t=clamp(x);return t*t*(3-2*t)};
@@ -21,7 +21,10 @@ const Current = (() => {
       button.onclick=e=>{
         resetZoom();
         const y=Math.max(0,stops[i]*zoom-view*.43);
-        window.scrollTo({top:y,behavior:reduced || !e.detail ? 'instant' : 'smooth'});
+        if(reduced || !e.detail) {
+          cancelScroll();
+          window.scrollTo({top:y,behavior:'instant'});
+        } else glideTo(y,420);
       };
       rail.append(button);
       return button;
@@ -45,6 +48,56 @@ const Current = (() => {
     document.querySelector('#field').prepend(climate);
     const hues=[[239,65,76],[102,111,121],[72,217,139],[79,143,255],[255,211,63]];
     let lastClimate='';
+    let scrollFrame=0, destination=0, written=0, scrollTime=0;
+    let driving=false, enabled=false;
+
+    function cancelScroll() {
+      cancelAnimationFrame(scrollFrame);
+      scrollFrame=0;
+      driving=false;
+    }
+
+    function glideTo(y,inertia) {
+      destination=Math.max(0,Math.min(y,document.documentElement.scrollHeight-innerHeight));
+      if(scrollFrame) return;
+      written=window.scrollY;
+      driving=true;
+      scrollTime=performance.now();
+      let cursor=written;
+      function step(now) {
+        if(Math.abs(window.scrollY-written)>2) {
+          cancelScroll();
+          return;
+        }
+        const dt=Math.min(40,now-scrollTime);
+        scrollTime=now;
+        cursor=mix(cursor,destination,1-Math.exp(-dt/inertia));
+        const done=Math.abs(destination-cursor)<.8;
+        window.scrollTo({top:done?destination:cursor,behavior:'instant'});
+        written=window.scrollY;
+        if(done) cancelScroll();
+        else scrollFrame=requestAnimationFrame(step);
+      }
+      scrollFrame=requestAnimationFrame(step);
+    }
+
+    addEventListener('wheel',e=>{
+      if(!enabled || reduced || !e.cancelable || e.defaultPrevented ||
+         e.ctrlKey || e.metaKey || e.shiftKey || Math.abs(e.deltaX)>=Math.abs(e.deltaY) ||
+         document.querySelector('dialog[open]')) return;
+      const unit=e.deltaMode===1?16:e.deltaMode===2?view:1;
+      const delta=e.deltaY*unit;
+      const base=driving?destination:window.scrollY;
+      const limit=Math.min(document.documentElement.scrollHeight-innerHeight,window.scrollY+view*1.15);
+      const start=Math.max(0,window.scrollY-view*1.15);
+      const next=Math.max(start,Math.min(limit,base+Math.max(-view*.5,Math.min(view*.5,delta*.76))));
+      if(!driving && next===base) return;
+      e.preventDefault();
+      glideTo(next,125);
+    },{passive:false});
+    for(const event of ['pointerdown','keydown','touchstart']) {
+      addEventListener(event,cancelScroll,{passive:true});
+    }
     buttons.forEach((button,i)=>{
       button.style.setProperty('--i',i);
       button.style.setProperty('--bend',i%2 ? '62px' : '84px');
@@ -233,6 +286,8 @@ const Current = (() => {
       if(!frame) frame=requestAnimationFrame(paint);
     }
     function stop() {
+      enabled=false;
+      cancelScroll();
       cancelAnimationFrame(frame);
       frame=0;intro=0;
       canvas.hidden=true;
@@ -249,6 +304,7 @@ const Current = (() => {
     function show(scale,quiet,opening=false) {
       stop();
       zoom=scale;reduced=quiet;
+      enabled=true;
       position=window.scrollY;
       canvas.hidden=reduced;
       intro=opening && position===0;
