@@ -503,6 +503,7 @@
   $('#minus').onclick = e=>magnify(-.25,e.detail===0);
   $('#plus').onclick = e=>magnify(.25,e.detail===0);
   $('#fit').onclick = e=>magnify(-2,e.detail===0);
+  camera.addEventListener('dragstart',event=>event.preventDefault());
   camera.onpointerdown = e => {
     if(selected>=0 || zoom===1 || e.button || e.target.closest('a') || !e.isPrimary) return;
     camera.setPointerCapture(e.pointerId);

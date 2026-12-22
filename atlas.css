@@ -74,7 +74,10 @@ footer {height:var(--foot); border-top:1px solid var(--rule); padding:0 var(--ma
   background-color:#fafbfb;
 }
 #camera, #fibres, #nodes, #trace, #connector {position:absolute; inset:0; width:100%;height:100%}
-#camera {height:var(--stage);transform-origin:0 0; user-select:none; -webkit-user-select:none}
+#camera {height:var(--stage);transform-origin:0 0}
+#camera,.atlas:not([data-selected]) :is(.field,#stops,.map-controls) {
+  -webkit-user-select:none;user-select:none;
+}
 #fibres, #trace, #connector {pointer-events:none}
 #aperture {position:absolute;transform:translate(-50%,-50%);pointer-events:none}
 #aperture.muted {opacity:0}
@@ -676,7 +679,6 @@ html:has(dialog[open]) {overflow:hidden}
   .zoom #fit {border-left:none;width:42px;height:40px}
   .zoom .square {height:39px;width:42px}
 }
-
 
 /* Keep the overview's lettering quiet relative to the full-width drawing. */
 @media(min-width:801px) and (aspect-ratio > 1/1) {
