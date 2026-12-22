@@ -46,6 +46,7 @@ const Current = (() => {
     climate.id='climate';
     climate.setAttribute('aria-hidden','true');
     document.querySelector('#field').prepend(climate);
+    const magnetic=createMagneticField(climate);
     const hues=[[239,65,76],[102,111,121],[72,217,139],[79,143,255],[255,211,63]];
     let scrollFrame=0, destination=0, written=0, scrollTime=0;
     let driving=false, enabled=false;
@@ -275,6 +276,7 @@ const Current = (() => {
     function stop() {
       enabled=false;
       cancelScroll();
+      magnetic.stop();
       cancelAnimationFrame(frame);
       frame=0;intro=0;
       canvas.hidden=true;
@@ -300,6 +302,7 @@ const Current = (() => {
         bands.push(colors[i]+' '+(seam-half)+'px',color+' '+(seam+half)+'px');
       });
       climate.style.setProperty('--bands','linear-gradient('+bands.join(',')+')');
+      magnetic.show(quiet);
       position=window.scrollY;
       canvas.hidden=reduced;
       intro=opening && position===0;
@@ -307,6 +310,76 @@ const Current = (() => {
       scroll();
     }
     return {prepare,show,scroll,stop};
+  }
+  function createMagneticField(climate) {
+    const sheet=document.createElement('canvas');
+    sheet.id='magnetic-field';
+    sheet.setAttribute('aria-hidden','true');
+    climate.after(sheet);
+    const ctx=sheet.getContext('2d');
+    const fine=matchMedia('(hover:hover) and (pointer:fine)');
+    const spacing=23, radius=142;
+    let frame=0, px=-300, py=-300, aim=0, strength=0;
+    let w=0,h=0,x=px,y=py,ratio=1,last=0,enabled=false;
+
+    function paint(now) {
+      frame=0;
+      const ease=1-Math.exp(-Math.min(48,now-last)/78);
+      last=now;
+      x=mix(x,px,ease);y=mix(y,py,ease);
+      strength=mix(strength,aim,ease);
+      if(Math.abs(strength-aim)<.006) strength=aim;
+      ctx.setTransform(ratio,0,0,ratio,0,0);
+      ctx.clearRect(0,0,w,h);
+      for(let gy=spacing/2;gy<h;gy+=spacing) {
+        for(let gx=spacing/2;gx<w;gx+=spacing) {
+          const dx=gx-x,dy=gy-y;
+          const d=Math.hypot(dx,dy);
+          const force=smooth(1-d/radius)*strength;
+          const push=force*Math.min(56,1.65*d)/Math.max(1,d);
+          ctx.fillStyle='rgba(38,43,49,'+(.155+.29*force)+')';
+          ctx.beginPath();
+          ctx.arc(gx+dx*push,gy+dy*push,.86+.65*force,0,2*Math.PI);
+          ctx.fill();
+        }
+      }
+      if(Math.abs(strength-aim)>.006 || (aim && Math.hypot(x-px,y-py)>.4)) schedule();
+    }
+    function schedule() {
+      if(!frame) frame=requestAnimationFrame(paint);
+    }
+    function stop() {
+      cancelAnimationFrame(frame);
+      frame=0;enabled=false;sheet.hidden=true;
+      strength=aim=0;
+    }
+    function show(quiet) {
+      stop();
+      if(quiet || !fine.matches) return;
+      enabled=true;sheet.hidden=false;
+      const rect=sheet.getBoundingClientRect();
+      w=rect.width;h=rect.height;
+      ratio=Math.min(devicePixelRatio||1,2,Math.sqrt(2600000/(w*h)));
+      sheet.width=Math.round(w*ratio);sheet.height=Math.round(h*ratio);
+      last=performance.now();
+      schedule();
+    }
+    function release() {
+      if(enabled && aim) {aim=0;schedule();}
+    }
+    addEventListener('pointermove',event=>{
+      if(!enabled || event.pointerType==='touch') return;
+      if(!event.target.closest('#field') || document.querySelector('dialog[open]')) {
+        release();
+        return;
+      }
+      px=event.clientX;py=event.clientY-sheet.getBoundingClientRect().top;
+      if(!aim && strength<.025) {x=px;y=py;}
+      aim=1;schedule();
+    },{passive:true});
+    document.documentElement.addEventListener('pointerleave',release);
+    addEventListener('blur',release);
+    return {show,stop};
   }
   return {create};
 })();
