@@ -452,12 +452,21 @@ body:has(dialog[open]) {overflow:hidden}
 @media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine) {
   .node strong,.branch span,.navigation a,.index-row {transition:color 160ms ease}
   .pin {transition:box-shadow 160ms ease}
-  #routes g path:last-child {transition:opacity 160ms ease}
+  #routes g {transition:opacity 440ms cubic-bezier(.22,.72,.26,1)}
+  #routes g path:last-child {
+    transition:opacity 440ms ease,stroke-width 440ms cubic-bezier(.22,.72,.26,1);
+  }
+  .signature:is(.Luna,.Sol,.Terra):not(.muted) svg {
+    filter:brightness(1);
+    transition:filter 480ms cubic-bezier(.22,.72,.26,1);
+  }
+  .signature:is(.Luna,.Sol,.Terra).lit:not(.muted) svg {filter:brightness(1.16)}
+  .branch span {transition-duration:300ms}
 }
 .node.linked strong {color:var(--tint)}
 #routes .linked path:last-child {stroke-width:2;opacity:1}
 #routes .linked {opacity:1}
-#routes:has(.linked) g:not(.linked,.muted) {opacity:.42}
+#routes:has(.linked) g:not(.linked,.muted) {opacity:.62}
 .signature.lit:not(.muted) svg {filter:brightness(1.16)}
 
 /* Brushed aluminium, coloured enamel and orange wayfinding marks. */
