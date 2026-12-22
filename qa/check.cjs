@@ -165,7 +165,7 @@ async function check(browser, url, width, height, reducedMotion) {
     await state();
   }
 
-  await page.goto(url);
+  await page.goto(url+'#map');
   await state();
   await page.evaluate(() => document.fonts.ready);
   assert.equal(await page.evaluate(() => document.fonts.check('500 20px Manrope', 'Карта GPT')), true);

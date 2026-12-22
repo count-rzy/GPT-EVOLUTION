@@ -7,6 +7,7 @@
   <meta name="description" content="Карта пяти поколений GPT. Модели Luna, Terra, Sol и Astra, технические досье, история выпуска и источники OpenAI.">
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./atlas.css">
+  <link rel="stylesheet" href="./opening.css">
   <title>GPT // EVOLUTION — Карта эволюции</title>
   <script defer src="./field.js"></script>
   <script defer src="./catalog.js"></script>
@@ -14,6 +15,7 @@
   <script defer src="./current.js"></script>
   <script defer src="./records.js"></script>
   <script defer src="./atlas.js"></script>
+  <script defer src="./opening.js"></script>
 </head>
 <body>
   <svg class="definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -125,5 +127,16 @@
     <p>Даты и параметры сверены с публикациями OpenAI. Лимиты относятся к API. «Ленивость» у GPT-6.2 — личная оценка автора выставки.</p>
     <p>Прокручивайте карту вниз или переходите к поколению по шкале. Выберите узел на карте или откройте его через индекс. Увеличенную карту можно перемещать пальцем, мышью или стрелками. Esc возвращает к месту на карте.</p>
   </dialog>
+  <section id="opening" aria-labelledby="opening-title" hidden>
+    <div class="opening-paper" aria-hidden="true"></div>
+    <div class="opening-clouds" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <canvas aria-hidden="true"></canvas>
+    <h1 id="opening-title"><img src="./mark.svg" width="29" height="24" alt=""> GPT // EVOLUTION</h1>
+    <button class="opening-entry" type="button" disabled>
+      <span class="opening-avatar"><img src="./blossom.svg" width="77" height="77" alt=""></span>
+      <span class="opening-action">Открыть атлас <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+    </button>
+    <p class="opening-credit">Независимый атлас моделей GPT</p>
+  </section>
 </body>
 </html>

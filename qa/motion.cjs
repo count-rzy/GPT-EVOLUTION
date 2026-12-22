@@ -66,9 +66,9 @@ async function check(browser, width, height) {
     return actual;
   }
 
-  await page.goto(url);
+  await page.goto(url+'#map');
   await page.evaluate(() => document.fonts.ready);
-  const home = await settled('');
+  const home = await settled('#map');
   const origin = await centerMarker('#nodes [data-node="5.6"]');
   await activate('#nodes [data-node="5.6"]');
   const generation = await settled('#gpt-5.6');

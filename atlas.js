@@ -1,4 +1,4 @@
-(() => {
+function startAtlas() {
   'use strict';
   const $ = selector => document.querySelector(selector);
   const icon = (name,rotate=false) => '<svg aria-hidden="true" class="icon'+(rotate?' reverse':'')+'"><use href="#i-'+name+'"/></svg>';
@@ -543,7 +543,8 @@
     fullscreen.title = fullscreen.ariaLabel = active?'Выйти из полноэкранного режима':'На весь экран';
   });
   document.addEventListener('keydown',e=>{
-    if(about.open || e.ctrlKey || e.metaKey || e.altKey) return;
+    if(about.open || document.documentElement.classList.contains('opening-active') ||
+       e.ctrlKey || e.metaKey || e.altKey) return;
     if(e.key==='Escape') {
       if(selected>=0 || !directory.hidden) {
         savePlace();
@@ -574,9 +575,12 @@
     route(false,event.detail===0);
   });
   history.scrollRestoration='manual';
+  addEventListener('atlas:uncover',()=>{
+    if(mapOpen()) current.show(zoom,reduced.matches,true);
+  });
   addEventListener('hashchange',()=>route());
   route(true);
   new ResizeObserver(resize).observe(field);
   addEventListener('resize',resize);
   document.fonts.ready.then(resize);
-})();
+}

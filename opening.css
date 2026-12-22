@@ -1,0 +1,90 @@
+@property --opening-radius {
+  syntax:"<length>";
+  inherits:false;
+  initial-value:0px;
+}
+
+html.opening-active {overflow:hidden}
+#opening {
+  position:fixed;inset:0;z-index:20;isolation:isolate;overflow:hidden;
+  font:500 12px/1.4 var(--mono);color:#353b41;
+}
+.opening-paper,.opening-clouds,#opening canvas {position:absolute;inset:0;pointer-events:none}
+.opening-paper {
+  background:
+    radial-gradient(ellipse at 50% 43%,#fcfbf5 6%,transparent 66%),
+    repeating-linear-gradient(0deg,transparent 0 22px,#63778c1b 22px 23px),
+    linear-gradient(116deg,#eeedf3,#f5f1ec 52%,#e9edf2);
+}
+#opening canvas {width:100%;height:100%}
+.opening-clouds {visibility:hidden}
+.opening-clouds i {
+  position:absolute;width:86vmax;height:67vmax;
+  background:
+    radial-gradient(ellipse at 42% 56%,#f9f8f2 11%,#f8f7f1d9 29%,transparent 57%),
+    radial-gradient(ellipse at 63% 37%,#f4f2f1ed 7%,#f5f4f0ad 30%,transparent 62%),
+    radial-gradient(ellipse at 27% 37%,#fcfaf5b3 7%,transparent 35%),
+    radial-gradient(ellipse at 61% 72%,#eeedf2b3 8%,transparent 41%);
+}
+.opening-clouds i:nth-child(1) {left:-18vmax;top:-22vmax;--cloud-x:-48vw;--cloud-y:-33vh;--cloud-turn:-13deg}
+.opening-clouds i:nth-child(2) {right:-18vmax;top:-23vmax;--cloud-x:51vw;--cloud-y:-35vh;--cloud-turn:17deg}
+.opening-clouds i:nth-child(3) {left:-16vmax;bottom:-24vmax;--cloud-x:-43vw;--cloud-y:42vh;--cloud-turn:12deg}
+.opening-clouds i:nth-child(4) {right:-20vmax;bottom:-23vmax;--cloud-x:48vw;--cloud-y:38vh;--cloud-turn:-14deg}
+#opening-title,.opening-credit {
+  position:absolute;left:var(--margin);margin:0;
+}
+#opening-title {
+  top:clamp(23px,5svh,62px);display:flex;align-items:center;gap:12px;
+  font:650 clamp(12px,1.05vw,16px)/1.3 var(--mono);letter-spacing:.04em;
+}
+.opening-credit {bottom:clamp(24px,5svh,58px);color:#555f66}
+.opening-entry {
+  position:absolute;left:50%;top:50%;translate:-50% -50%;
+  display:grid;place-items:center;width:clamp(106px,12vw,150px);
+  aspect-ratio:1;border-radius:34%;visibility:hidden;opacity:0;
+}
+.opening-avatar {
+  width:100%;height:100%;display:grid;place-items:center;border-radius:inherit;
+  border:1px solid #fff;box-shadow:0 0 0 1px #8c959b63,0 18px 42px #3439451f;
+  background:var(--brush),linear-gradient(138deg,#fffefa 14%,#f1eff4 69%,#e3e6eb);
+}
+.opening-avatar img {width:53%;height:auto;display:block}
+.opening-action {
+  position:absolute;top:calc(100% + 24px);white-space:nowrap;display:flex;align-items:center;
+  gap:12px;padding:8px 13px;background:#f8f7f2;border:1px solid #c9c8c4;
+  color:#282c32;font:600 13px/1.35 var(--mono);
+}
+.opening-action .icon {width:16px;height:16px;color:var(--oxide)}
+.opening-entry:focus-visible {outline:2px solid var(--oxide);outline-offset:7px}
+[data-opening="ready"] .opening-entry {visibility:visible;opacity:1}
+.opening-entry:disabled {cursor:default}
+@media (prefers-reduced-motion:no-preference) {
+  [data-opening="ready"] .opening-entry {animation:opening-appear 360ms ease-out both}
+  .opening-action {transition:background 160ms ease}
+  .opening-entry:hover:not(:disabled) .opening-action {background:#fff}
+}
+[data-opening="leaving"] .opening-clouds {visibility:visible}
+[data-opening="leaving"] .opening-clouds i {animation:opening-drift 920ms ease-in-out both}
+[data-opening="leaving"] .opening-paper {
+  mask-image:radial-gradient(circle at var(--opening-x) var(--opening-y),
+    transparent var(--opening-radius),#000 calc(var(--opening-radius) + 20vmin));
+  animation:opening-uncover 920ms linear both;
+}
+[data-opening="leaving"] :is(#opening-title,.opening-credit) {animation:opening-type-out 220ms ease-out both}
+@keyframes opening-appear {
+  from {transform:translateY(8px);opacity:0}
+  to {transform:translateY(0);opacity:1}
+}
+@keyframes opening-uncover {
+  28% {--opening-radius:25vmin;opacity:1}
+  60% {--opening-radius:64vmin;opacity:.86}
+  to {--opening-radius:105vmax;opacity:0}
+}
+@keyframes opening-drift {
+  0%,25% {opacity:.98}
+  to {transform:translate(var(--cloud-x),var(--cloud-y)) rotate(var(--cloud-turn));opacity:0}
+}
+@keyframes opening-type-out {to {opacity:0}}
+@media (prefers-reduced-motion:reduce) {
+  #opening * {animation:none !important;transition:none !important}
+}
