@@ -133,7 +133,6 @@ const Current = (() => {
     function flow(strip,focus,spreadY,phase) {
       const {a,b,control:c,spread:s,twist,i,from,to}=strip;
       if(Math.min(a[1],b[1])>focus+spreadY || Math.max(a[1],b[1])<focus-spreadY) return;
-      const depth=clamp((focus-a[1])/(b[1]-a[1]));
       const ink=ctx.createLinearGradient(...a,...b);
       ink.addColorStop(.26,from);ink.addColorStop(.74,to);
       const swell=Math.sin(phase+i*1.8);
@@ -149,29 +148,38 @@ const Current = (() => {
         ctx.moveTo(...a);
         ctx.bezierCurveTo(x1,y1,x2,y2,...b);
         ctx.strokeStyle=ink;
-        ctx.globalAlpha=.25+.45*(1-Math.abs(r));
+        ctx.globalAlpha=.21+.38*(1-Math.abs(r));
         ctx.lineWidth=compact ? 1.05 : 1.75;
         ctx.stroke();
         if(j===lead) {
           guide=[x1,y1,x2,y2];
-          ctx.globalAlpha=.31;
-          ctx.lineWidth=compact?10:20;
+          ctx.globalAlpha=.19;
+          ctx.lineWidth=compact?6:11;
           ctx.stroke();
         }
       }
-      // Follow a real strand, so the bright section changes direction
-      // with the bend rather than crossing empty space between threads.
+      // Keep the pulse on the visible strand as the viewport crosses the bend.
+      // Its position depends only on scroll, including when scrolling back.
+      if(focus<a[1] || focus>b[1]) return;
       const at=(t,n)=>a[n]*(1-t)**3+3*t*(1-t)**2*guide[n]+3*t*t*(1-t)*guide[n+2]+t**3*b[n];
+      let low=0,high=1;
+      for(let i=0;i<10;i++) {
+        const t=(low+high)/2;
+        if(at(t,1)<focus) low=t;
+        else high=t;
+      }
+      const depth=(low+high)/2;
       const x=at(depth,0), y=at(depth,1);
-      const light=ctx.createRadialGradient(x,y,0,x,y,compact?137:280);
+      const light=ctx.createRadialGradient(x,y,0,x,y,compact?74:124);
       light.addColorStop(0,'#ffffffff');
+      light.addColorStop(.33,'#ffffffd1');
       light.addColorStop(1,'#ffffff00');
       ctx.beginPath();
       ctx.moveTo(...a);
       ctx.bezierCurveTo(...guide,...b);
       ctx.strokeStyle=light;
-      ctx.globalAlpha=.97;
-      ctx.lineWidth=compact?3:5;
+      ctx.globalAlpha=smooth(Math.min(depth,1-depth)*13);
+      ctx.lineWidth=compact?2.6:4;
       ctx.stroke();
     }
 
