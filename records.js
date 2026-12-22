@@ -94,16 +94,30 @@ function buildRecords({models,generations,sources,checked}) {
   function related(i) {
     return models.filter(m=>m.g===i).map(m=>modelLink(m,glyph(m)+m.family+'<span>'+label(m)+'</span>'+arrow,'to-model')).join('');
   }
-  function directory(root) {
+  function directory(root,earlyEntries) {
     const search = root.querySelector('input');
     const rows = [];
+    const nav=root.querySelector('nav');
+    root.querySelector(':scope > p').textContent=t(
+      '11 поколений · ранние версии, современные модели и архив GPT-6.1 Astra',
+      '11 generations · early releases, modern models and the GPT-6.1 Astra archive'
+    );
+    const earlyHeading=document.createElement('div');
+    earlyHeading.className='index-early';
+    earlyHeading.style.setProperty('--tint','#55545b');
+    earlyHeading.innerHTML='<p class="kicker">'+t('Ранние GPT-5','Early GPT-5')+'</p>'+
+      earlyEntries.map(m=>modelLink({...m,hash:'#'+m.id},
+        '<i class="index-early-pin" aria-hidden="true"></i><b>'+m.name+'</b><span>'+m.line+'</span>'+arrow,
+        'index-row index-model')).join('');
+    nav.append(earlyHeading);
+    rows.push({group:earlyHeading,links:[...earlyHeading.querySelectorAll('[data-model]')],list:earlyEntries,g:{title:''}});
     for(const g of generations) {
       const tint = ' style="--tint:'+Engraving.tones[g.i]+'"';
       const heading = '<a class="index-row index-epoch" href="#gpt-'+g.version+'"'+tint+'><small>0'+(g.i+1)+'</small><i></i>'+g.name+'<span>'+g.title+(g.i===3?t(' · оценка автора'," · author’s assessment"):'')+'</span>'+arrow+'</a>';
       const list = models.filter(m=>m.g===g.i);
       const entries = list.map(m=>modelLink(m,glyph(m)+'<b>'+m.name+'</b><span>'+label(m)+'</span>'+arrow,'index-row index-model')).join('');
-      root.querySelector('nav').insertAdjacentHTML('beforeend','<div'+tint+'>'+heading+entries+'</div>');
-      const group = root.querySelector('nav').lastElementChild;
+      nav.insertAdjacentHTML('beforeend','<div'+tint+'>'+heading+entries+'</div>');
+      const group = nav.lastElementChild;
       const links = [...group.querySelectorAll('[data-model]')];
       rows.push({group,links,list,g});
     }
@@ -114,7 +128,7 @@ function buildRecords({models,generations,sources,checked}) {
       for(const {group,links,list,g} of rows) {
         links.forEach((link,i)=>{
           const m = list[i];
-          const terms = normalize([m.name,m.id,g.title,m.archive?t('архив отложен',"archive postponed"):'',m.health?'healthcare':'',m.law?'law':''].join(' '));
+          const terms = normalize([m.name,m.id,m.line,g.title,m.archive?t('архив отложен',"archive postponed"):'',m.health?'healthcare':'',m.law?'law':''].join(' '));
           link.hidden = !words.every(w=>terms.includes(w));
         });
         group.hidden = !links.some(a=>!a.hidden);
@@ -127,7 +141,10 @@ function buildRecords({models,generations,sources,checked}) {
       if(e.key==='Escape' && search.value) {
         e.stopPropagation(); e.preventDefault(); search.value=''; filter();
       }
-      if(e.key==='Enter') root.querySelector('[data-model]:not([hidden])')?.click();
+      if(e.key==='Enter') {
+        e.preventDefault();
+        root.querySelector('[data-model]:not([hidden])')?.click();
+      }
     });
   }
   return {dossier,related,directory};

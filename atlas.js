@@ -35,7 +35,7 @@ function startAtlas() {
     'gpt-6.2-sol':t('Работа с агентами',"Agent workflows"),
     'gpt-6.2-astra':t('Анализ и документы',"Analysis and documents")
   };
-  Records.directory(directory);
+  Records.directory(directory,archive.entries);
 
   function play(el,frames,duration,easing=ease,delay=0) {
     const animation=el.animate(frames,{duration,easing,delay,fill:'backwards'});
