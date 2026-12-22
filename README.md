@@ -1,57 +1,72 @@
-# GPT // EVOLUTION
+<p align="center"><img src="mark.svg" width="44" alt=""></p>
 
-Независимый интерактивный атлас GPT: непрерывная вертикальная карта, ответвления моделей и технические досье. Светлая металлическая тема, оранжевая навигация и цвета поколений.
+<h1 align="center">GPT // EVOLUTION</h1>
 
-Откройте index.html в браузере. Сборка, backend и подключение к интернету для интерфейса не нужны. Прокрутка ведёт через пять поколений, индекс открывает модель напрямую. Esc и «Вся карта» возвращают к сохранённому месту. Поддерживаются клавиатура, мобильные размеры и prefers-reduced-motion.
+<p align="center">Интерактивная карта пяти поколений GPT</p>
 
-## Данные
+<p align="center">
+  <a href="#запуск">Запуск</a> ·
+  <a href="#навигация">Навигация</a> ·
+  <a href="#модели-и-источники">Модели и источники</a> ·
+  <a href="#для-разработки">Для разработки</a>
+</p>
 
-Записи, источники и дата сверки находятся в catalog.js и records.js. Неизвестные параметры отмечены в досье. Анонс, API-доступ и распространение в ChatGPT различаются. «Ленивость» GPT-6.2 — авторская оценка. Геометрия и плотность линий являются художественной интерпретацией. Подробнее: [ATLAS.md](ATLAS.md).
+![Узел GPT-5.6 и ответвления Luna и Sol на разлинованном фоне с магнитными точками](docs/media/atlas-overview.jpg)
 
-## Статическое размещение
+Световые нити ведут от GPT‑5.6 к GPT‑6.3. У каждого поколения свой оттенок бумаги, у каждой модели — своя ветвь. По мере прокрутки нити подсвечиваются, а графитовые точки движутся с параллаксом и расходятся вокруг курсора. Из любой ветви можно открыть досье и вернуться к тому же месту на карте.
 
-Нужны index.html, mark.svg, atlas.css, atlas.js, field.js, catalog.js, branches.js, records.js, current.js и каталог fonts/ с лицензией. Относительные пути и hash-маршруты позволяют разместить сайт в подкаталоге GitHub Pages. Публикация исходников сама по себе не включает Pages.
+Независимый проект.
 
-## Устройство
+## Запуск
 
-- field.js — основное плетение; branches.js — ответвления.
-- current.js — движение при прокрутке, кривая навигации и оттенок фона.
-- atlas.js — досье, индекс, история и камера.
-- atlas.css — композиция, семейства, мобильная версия и reduced motion.
-- prototypes/ — сохранённые ранние эксперименты.
-- docs/ — исходные проектные документы; ранние статусы отражают этап исследования.
+Скачайте или клонируйте репозиторий и откройте `index.html` в браузере. Для карты достаточно файлов проекта. Установка зависимостей и сборка не нужны. Интернет нужен для перехода к внешним источникам.
 
-## Проверка
+```sh
+git clone https://github.com/count-rzy/GPT-EVOLUTION.git
+cd GPT-EVOLUTION
+```
 
-Команды node qa/check.cjs и node qa/motion.cjs проверяют маршруты, досье, историю, мобильные размеры, прерывание переходов и reduced motion. Для тестов нужны Node.js, Playwright и браузер; поддерживаются PLAYWRIGHT_CORE_PATH, CHROMIUM_PATH, BROWSER_ENGINE и FIREFOX_PATH. Посетителям сайта эти зависимости не нужны.
+Для GitHub Pages можно выбрать ветку `main` и папку `/ (root)` в настройках Pages. Пути к ресурсам относительные, а адреса вроде `#gpt-6.1` и `#astra` работают и в подкаталоге репозитория.
 
-Снимки и описание проверок: qa/motion/ и qa/scroll/. Мобильные размеры проверялись в эмуляции, не на физическом телефоне. Локальные шрифты Manrope поставляются с [SIL OFL](fonts/LICENSE).
+## Навигация
 
-## Design Foundation
+| Действие | Как сделать |
+| --- | --- |
+| Исследовать карту | Прокручивайте страницу. На широком экране к поколению можно перейти по шкале справа. |
+| Открыть поколение или модель | Нажмите на узел или выберите его клавишами Tab и Enter. |
+| Найти запись | Откройте «Индекс» и введите, например, `Terra`, `6.2` или `архив`. |
+| Вернуться | «Вся карта» и Esc возвращают к сохранённому месту. Работают кнопки браузера «Назад» и «Вперёд». |
+| Рассмотреть ветви | Используйте `+` и `−`. Увеличенную карту можно перемещать мышью, касанием или стрелками. |
 
-The following is the original pre-development reference for the design research. The root prototype is separate from the earlier experiments under `prototypes/`.
+Карта адаптируется к узкому экрану и учитывает системную настройку уменьшенного движения. В этом режиме магнитная сетка остаётся статичной, а переходы камеры выполняются сразу.
 
-## Read in order
+## Модели и источники
 
-1. [`docs/DESIGN.md`](docs/DESIGN.md) — locked creative decisions and open questions.
-2. [`docs/MOTION-BIBLE.md`](docs/MOTION-BIBLE.md) — interaction choreography hypotheses.
-3. [`docs/RESEARCH.md`](docs/RESEARCH.md) — source research and originality checks.
-4. [`docs/MODEL-DATA.md`](docs/MODEL-DATA.md) — verified data policy and future content schema.
-5. [`AGENTS.md`](AGENTS.md) — guardrails for Codex/Cursor.
+| Поколение | Оттенок | Ветви |
+| --- | --- | --- |
+| GPT‑5.6 | Красный | Luna, Terra, Sol |
+| GPT‑6 | Чёрно-белый | Luna, Sol, Astra |
+| GPT‑6.1 | Зелёный | Terra, Sol, Astra в архиве |
+| GPT‑6.2 | Синий | Sol, Astra |
+| GPT‑6.3 | Жёлтый | Astra |
 
-## Original phase
+В досье собраны назначение модели, этапы выпуска, окно контекста, лимит вывода, модальности и режимы рассуждения. Анонс, доступ в API и запуск в ChatGPT указаны отдельно. Если данных о параметре или дате нет, это прямо сказано в записи. «Ленивость» GPT‑6.2 — оценка автора. Длины линий и яркость узлов служат композиции. [Источники, даты сверки и примечания](ATLAS.md).
 
-**Design research only.** Do not scaffold React or produce the final site until the owner approves the next phase.
+## Для разработки
 
-## Workflow
+| Файлы | Назначение |
+| --- | --- |
+| [index.html](index.html), [atlas.css](atlas.css) | Разметка, светлая тема и мобильная композиция |
+| [field.js](field.js), [branches.js](branches.js) | Плетение нитей и геометрия ответвлений |
+| [current.js](current.js) | Прокрутка, подсветка, шкала и магнитное поле |
+| [atlas.js](atlas.js) | Камера, маршруты, индекс и открытие досье |
+| [catalog.js](catalog.js), [records.js](records.js) | Каталог моделей и данные досье |
 
-1. Review the installed third-party skills and their permissions.
-2. Research targeted interaction questions using `/ui-research`.
-3. Record observed evidence and actionable principles in `docs/RESEARCH.md`.
-4. Discuss unresolved design decisions with the owner.
-5. Only after approval, run narrow independent prototypes and review them.
-6. Choose a design direction, then motion choreography and implementation.
+```sh
+node qa/check.cjs
+node qa/motion.cjs
+```
 
-## Copy to your existing project
+Первый сценарий проверяет маршруты, индекс, досье и мобильные размеры в подкаталоге. Второй проверяет открытие через `file://`, прерывание движения, историю и reduced motion. Для тестов нужны Node.js, Playwright и браузер. Если Playwright установлен отдельно, укажите `PLAYWRIGHT_CORE_PATH`. Для запуска с выбранным браузером доступны `CHROMIUM_PATH`, `BROWSER_ENGINE=firefox` и `FIREFOX_PATH`. Мобильные размеры проверяются в эмуляции.
 
-Extract this archive's contents into the root of `C:\Users\HP\Desktop\gpt-evolution`. Keep your existing `.agents/`, `.claude/` and `skills-lock.json` untouched.
+[Дизайн](docs/DESIGN.md) · [Моушен](docs/MOTION-BIBLE.md) · [Исследования](docs/RESEARCH.md) · [Политика данных](docs/MODEL-DATA.md) · [Ранние прототипы](prototypes/) · [Лицензия проекта](LICENSE) · [Лицензия Manrope](fonts/LICENSE)
