@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f4f4">
+  <meta name="description" content="Карта пяти поколений GPT. Модели Luna, Terra, Sol и Astra, технические досье, история выпуска и источники OpenAI.">
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./atlas.css">
+  <title>GPT // EVOLUTION — Карта эволюции</title>
+  <script defer src="./field.js"></script>
+  <script defer src="./catalog.js"></script>
+  <script defer src="./branches.js"></script>
+  <script defer src="./current.js"></script>
+  <script defer src="./records.js"></script>
+  <script defer src="./atlas.js"></script>
+</head>
+<body>
+  <svg class="definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M5 19 19 5M5.5 5H19v13.5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><circle cx="4" cy="17" r="2.4"/><circle cx="12" cy="6" r="2.4"/><circle cx="20" cy="14" r="2.4"/><path d="M5.4 15 10.6 8M13.8 7.8l4.4 4.4"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h2m3 0h13M3 12h2m3 0h13M3 19h2m3 0h13"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+    <symbol id="i-exit" viewBox="0 0 24 24"><path d="M9 3v6H3m18 0h-6V3M9 21v-6H3m18 0h-6v6"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="1"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></symbol>
+    <symbol id="i-about" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 10v7m0-11v2"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+    <symbol id="i-cursor" viewBox="0 0 24 24"><path d="m4 3 16.5 7-7.1 2.7-3.1 7.5Z"/></symbol>
+  </svg>
+  <header class="bar">
+    <a class="brand" data-home href="#map" aria-label="GPT Evolution — на карту">
+      <img src="./mark.svg" width="41" height="32" alt="">
+      <span>GPT <b>//</b> EVOLUTION</span>
+    </a>
+    <nav aria-label="Разделы" class="navigation">
+      <a href="#map" data-home id="map-link" title="Карта"><svg class="icon"><use href="#i-map"/></svg>Карта</a>
+      <a href="#index" id="index-link" title="Индекс"><svg class="icon"><use href="#i-list"/></svg>Индекс</a>
+    </nav>
+    <div class="utilities">
+      <button id="about-link" aria-label="О проекте" aria-haspopup="dialog"><span>О проекте</span><svg class="icon mobile-icon"><use href="#i-about"/></svg><svg class="icon wide-icon"><use href="#i-up"/></svg></button>
+      <button class="square" id="fullscreen" aria-label="На весь экран" title="На весь экран"><svg class="icon"><use href="#i-full"/></svg></button>
+    </div>
+  </header>
+  <main>
+    <div id="measure" aria-hidden="true"></div>
+    <section class="atlas" id="atlas" aria-label="Интерактивная карта поколений">
+      <div class="field" id="field">
+        <div id="camera">
+          <canvas id="fibres" aria-hidden="true"></canvas>
+          <canvas id="current" aria-hidden="true"></canvas>
+          <svg id="routes" aria-hidden="true" preserveAspectRatio="none"></svg>
+          <svg id="trace" aria-hidden="true" preserveAspectRatio="none">
+            <defs>
+              <radialGradient id="falloff">
+                <stop stop-color="white"/>
+                <stop offset="1" stop-color="white" stop-opacity="0"/>
+              </radialGradient>
+              <mask id="sweep" maskUnits="userSpaceOnUse" x="-200" y="-200" width="2000" height="1200">
+                <circle id="beam" r="60" fill="url(#falloff)"/>
+              </mask>
+            </defs>
+            <g mask="url(#sweep)" fill="none" opacity="0">
+              <path id="thread" stroke="currentColor" stroke-width="5"/>
+              <path id="glint" stroke="white" stroke-width="1.5"/>
+            </g>
+          </svg>
+          <canvas id="aperture" aria-hidden="true"></canvas>
+          <div id="signatures" aria-hidden="true"></div>
+          <div id="nodes"></div>
+        </div>
+        <div class="intro">
+          <h1>Карта <em>эволюции</em></h1>
+          <p>Интерактивный атлас поколений GPT</p>
+        </div>
+        <svg id="connector" aria-hidden="true"><path pathLength="1"/><circle r="3"/></svg>
+        <a class="back" href="#map" data-home hidden><svg class="icon reverse"><use href="#i-arrow"/></svg>Вся карта</a>
+      </div>
+      <nav id="stops" aria-label="Переход к поколению на карте"></nav>
+      <div class="map-controls">
+        <div class="key">
+          <span><i class="key-node"></i>Поколение</span>
+          <span><i class="key-model"></i>Модель</span>
+          <span><i class="key-branch"></i>Архив</span>
+        </div>
+        <p class="hint"><svg class="icon"><use href="#i-cursor"/></svg>Выберите узел на карте</p>
+        <div class="zoom" role="group" aria-label="Масштаб карты">
+          <button class="square" id="minus" aria-label="Уменьшить"><svg class="icon"><use href="#i-minus"/></svg></button>
+          <output id="scale" aria-live="polite">100%</output>
+          <button class="square" id="plus" aria-label="Увеличить"><svg class="icon"><use href="#i-plus"/></svg></button>
+          <button class="square" id="fit" aria-label="Сбросить масштаб" title="Сбросить масштаб"><svg class="icon"><use href="#i-fit"/></svg></button>
+        </div>
+      </div>
+      <div class="reading" hidden>
+        <article id="generation" hidden aria-labelledby="generation-name">
+          <p class="kicker" id="generation-no"></p>
+          <h1 id="generation-name" tabindex="-1"></h1>
+          <h2 id="generation-title"></h2>
+          <p id="generation-text"></p>
+          <nav id="related" aria-label="Модели поколения"></nav>
+          <nav class="siblings" aria-label="Соседние поколения"></nav>
+        </article>
+        <article id="dossier" hidden aria-labelledby="model-title"></article>
+      </div>
+    </section>
+    <section id="directory" hidden aria-labelledby="directory-title">
+      <h1 id="directory-title" tabindex="-1">Индекс</h1>
+      <p>Пять поколений · 11 выпущенных моделей · 1 архивная запись</p>
+      <input type="search" id="search" aria-label="Поиск по индексу" placeholder="Модель, поколение или ID в API" autocomplete="off">
+      <p class="empty" role="status" hidden>Совпадений нет. Попробуйте название семейства или номер поколения.</p>
+      <nav aria-label="Все узлы карты"></nav>
+    </section>
+    <noscript>Включите JavaScript, чтобы открыть интерактивную карту.</noscript>
+  </main>
+  <footer><span>Независимый проект</span><span>Атлас моделей GPT</span></footer>
+  <dialog id="about" aria-labelledby="about-title">
+    <form method="dialog"><button class="square" aria-label="Закрыть"><svg class="icon"><use href="#i-close"/></svg></button></form>
+    <p class="kicker">GPT // EVOLUTION</p>
+    <h2 id="about-title">О проекте</h2>
+    <p>Независимая интерактивная выставка о пяти поколениях GPT. Проект не связан с OpenAI.</p>
+    <p>Цвет отмечает поколение. Линии связывают пять узлов в последовательность, которую выбрали авторы выставки. Их длина и плотность не измеряют время или возможности моделей.</p>
+    <p>Ответвления обозначают модели поколения. У Luna мягкий ореол, у Terra гранёное ядро, у Sol лучи, у Astra электрический контур. Разомкнутая ветвь GPT-6.1 Astra ведёт в архив.</p>
+    <p>Даты и параметры сверены с публикациями OpenAI. Лимиты относятся к API. «Ленивость» у GPT-6.2 — личная оценка автора выставки.</p>
+    <p>Прокручивайте карту вниз или переходите к поколению по шкале. Выберите узел на карте или откройте его через индекс. Увеличенную карту можно перемещать пальцем, мышью или стрелками. Esc возвращает к месту на карте.</p>
+  </dialog>
+</body>
+</html>
