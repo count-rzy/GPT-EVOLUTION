@@ -1,8 +1,11 @@
 function startAtlas() {
   'use strict';
+  const {t} = Locale;
   const $ = selector => document.querySelector(selector);
   const icon = (name,rotate=false) => '<svg aria-hidden="true" class="icon'+(rotate?' reverse':'')+'"><use href="#i-'+name+'"/></svg>';
-  const {models,generations} = Catalog;
+  const catalog = buildCatalog();
+  const {models,generations} = catalog;
+  const Records = buildRecords(catalog);
   const orders = [...generations.map(g=>g.version),'astra'];
   const name = i => i===5 ? 'Astra' : generations[i].name;
   const hash = i => i===5 ? '#astra' : '#gpt-'+orders[i];
@@ -20,16 +23,16 @@ function startAtlas() {
   const mapOpen=()=>selected<0 && !atlas.hidden;
   const bar=$('.bar');
   const descriptions = {
-    'gpt-5.6-luna':'Массовые запросы',
-    'gpt-5.6-terra':'Повседневные задачи',
-    'gpt-5.6-sol':'Сложные проекты',
-    'gpt-6-luna':'Однотипные запросы',
-    'gpt-6-sol':'Код и агенты',
-    'gpt-6-astra':'Исследования',
-    'gpt-6.1-terra':'Работа с интерфейсами',
-    'gpt-6.1-sol':'Разработка',
-    'gpt-6.2-sol':'Работа с агентами',
-    'gpt-6.2-astra':'Анализ и документы'
+    'gpt-5.6-luna':t('Массовые запросы',"High-volume requests"),
+    'gpt-5.6-terra':t('Повседневные задачи',"Everyday tasks"),
+    'gpt-5.6-sol':t('Сложные проекты',"Complex projects"),
+    'gpt-6-luna':t('Однотипные запросы',"Routine requests"),
+    'gpt-6-sol':t('Код и агенты',"Code and agents"),
+    'gpt-6-astra':t('Исследования',"Research"),
+    'gpt-6.1-terra':t('Работа с интерфейсами',"Interfaces"),
+    'gpt-6.1-sol':t('Разработка',"Software development"),
+    'gpt-6.2-sol':t('Работа с агентами',"Agent workflows"),
+    'gpt-6.2-astra':t('Анализ и документы',"Analysis and documents")
   };
   Records.directory(directory);
 
@@ -156,8 +159,8 @@ function startAtlas() {
     preview={g,model};
     if(selected<0 && zoom===1) {
       $('.hint').lastChild.textContent=model
-        ? model.name+(model.archive?' · архив':'')
-        : generations[g].name+' · '+models.filter(m=>m.g===g).map(m=>m.family+(m.archive?' (архив)':'')).join(', ');
+        ? model.name+(model.archive?t(' · архив'," · archive"):'')
+        : generations[g].name+' · '+models.filter(m=>m.g===g).map(m=>m.family+(m.archive?t(' (архив)'," (archive)"):'')).join(', ');
     }
     nodes[g].classList.add('linked');
     if(g===4) $('#aperture').classList.add('linked');
@@ -171,7 +174,7 @@ function startAtlas() {
     if(!preview) return;
     atlas.querySelectorAll('.lit,.linked').forEach(el=>el.classList.remove('lit','linked'));
     preview=null;
-    if(zoom===1) $('.hint').lastChild.textContent='Выберите узел на карте';
+    if(zoom===1) $('.hint').lastChild.textContent=t('Выберите узел на карте',"Choose a node on the map");
   }
   function previewOn(el,g,model) {
     el.onpointerenter = e=>{
@@ -194,8 +197,8 @@ function startAtlas() {
     a.classList.toggle('reverse-label',i===1 || i===3);
     a.href = hash(i);
     if(i===5) a.dataset.model = models.at(-1).id;
-    a.ariaLabel = i===5 ? 'GPT-6.3 Astra — открыть техническое досье' : 'Поколение '+name(i);
-    if(i===3) a.title='Ленивость — авторская оценка';
+    a.ariaLabel = i===5 ? t('GPT-6.3 Astra — открыть техническое досье',"GPT-6.3 Astra — open the technical record") : t('Поколение ',"Generation ")+name(i);
+    if(i===3) a.title=t('Ленивость — авторская оценка',"Laziness — author’s assessment");
     previewOn(a,Math.min(i,4),i===5?models.at(-1):null);
     a.onfocus = () => {
       if(!a.matches(':focus-visible')) return;
@@ -210,8 +213,8 @@ function startAtlas() {
     a.style.setProperty('--light',Engraving.colors[i]);
     a.innerHTML = '<span class="leader"></span><span class="pin"></span><span class="label"><small>'+
       (i===5 ? 'GPT-6.3' : '<span class="ordinal">'+number(i)+' / </span>'+generations[i].title)+'</small><strong>'+name(i)+(i===5 ? icon('up') : '')+'</strong></span>';
-    if(i===3) a.querySelector('small').insertAdjacentHTML('beforeend','<span class="by-author"> · оценка автора</span>');
-    if(i===5) a.querySelector('.label').insertAdjacentHTML('beforeend','<span class="plate-link">Техническое досье</span>');
+    if(i===3) a.querySelector('small').insertAdjacentHTML('beforeend',t('<span class="by-author"> · оценка автора</span>',"<span class=\"by-author\"> · author’s assessment</span>"));
+    if(i===5) a.querySelector('.label').insertAdjacentHTML('beforeend',t('<span class="plate-link">Техническое досье</span>',"<span class=\"plate-link\">Technical record</span>"));
     $('#nodes').append(a);
     return a;
   });
@@ -227,8 +230,8 @@ function startAtlas() {
     marker.className = 'branch';
     marker.dataset.model = m.id;
     marker.href = m.hash;
-    marker.ariaLabel = m.name+(m.archive?' — архив':' — открыть досье');
-    marker.innerHTML = '<span>'+m.family+(m.archive?'<small>Архив</small>':'<small class="model-note">'+descriptions[m.id]+'</small>')+'</span>';
+    marker.ariaLabel = m.name+(m.archive?t(' — архив'," — archive"):t(' — открыть досье'," — open record"));
+    marker.innerHTML = '<span>'+m.family+(m.archive?t('<small>Архив</small>',"<small>Archive</small>"):'<small class="model-note">'+descriptions[m.id]+'</small>')+'</span>';
     marker.style.setProperty('--tint',Engraving.tones[m.g]);
     art.style.color = tint;
     previewOn(marker,m.g,m);
@@ -245,7 +248,7 @@ function startAtlas() {
     nodes[m.g+1].before(marker);
     return {m,art,marker};
   });
-  const current=Current.create($('#current'),$('#stops'),nodes,tips,()=>{
+  const current=Current.create($('#current'),$('#stops'),nodes,tips,generations,()=>{
     if(zoom!==1) magnify(-2,true);
   });
   addEventListener('scroll',()=>{ if(mapOpen()) current.scroll() },{passive:true});
@@ -352,7 +355,7 @@ function startAtlas() {
     $('#scale').textContent = Math.round(zoom*100)+'%';
     $('#minus').disabled = zoom<=1;
     $('#plus').disabled = zoom>=2.5;
-    $('.hint').lastChild.textContent = zoom===1?'Выберите узел на карте':'Перетащите карту';
+    $('.hint').lastChild.textContent = zoom===1?t('Выберите узел на карте',"Choose a node on the map"):t('Перетащите карту',"Drag the map");
   }
 
   function resize() {
@@ -422,9 +425,9 @@ function startAtlas() {
   }
 
   function chapter(i) {
-    $('#generation-no').textContent = 'Поколение '+number(i)+' / 05';
+    $('#generation-no').textContent = t('Поколение ',"Generation ")+number(i)+' / 05';
     $('#generation-name').textContent = name(i);
-    $('#generation-title').innerHTML = generations[i].title+(i===3?'<small>Авторская оценка</small>':'');
+    $('#generation-title').innerHTML = generations[i].title+(i===3?t('<small>Авторская оценка</small>',"<small>Author’s assessment</small>"):'');
     $('#generation-text').textContent = generations[i].description;
     $('#related').innerHTML = Records.related(i);
     $('#related').querySelectorAll('[data-model]').forEach(a=>{
@@ -432,9 +435,9 @@ function startAtlas() {
       previewOn(a,i,m);
       a.onfocus=()=>{if(a.matches(':focus-visible')) highlight(i,m)};
     });
-    const prev = i===0 ? '<a href="#map" data-home>'+icon('arrow',true)+'Карта</a>'
+    const prev = i===0 ? '<a href="#map" data-home>'+icon('arrow',true)+t('Карта</a>',"Map</a>")
       : '<a href="'+hash(i-1)+'">'+icon('arrow',true)+name(i-1)+'</a>';
-    const next = i===4 ? '<a href="#map" data-home>Карта'+icon('arrow')+'</a>'
+    const next = i===4 ? t('<a href="#map" data-home>Карта',"<a href=\"#map\" data-home>Map")+icon('arrow')+'</a>'
       : '<a href="'+hash(i+1)+'">'+name(i+1)+icon('arrow')+'</a>';
     $('.siblings').innerHTML = prev+next;
   }
@@ -466,7 +469,7 @@ function startAtlas() {
     if(detail) atlas.style.setProperty('--accent',Engraving.tones[selected]);
     if(active) $('#dossier').innerHTML = Records.dossier(active);
     else if(detail) chapter(selected);
-    const title = index ? 'Индекс' : active ? active.name : detail ? name(selected) : 'Карта эволюции';
+    const title = index ? t('Индекс',"Index") : active ? active.name : detail ? name(selected) : t('Карта эволюции',"Evolution map");
     document.title = 'GPT // EVOLUTION — '+title;
     if(about.open) about.close();
     window.scrollTo(0,index ? history.state?.list || 0 : 0);
@@ -540,7 +543,7 @@ function startAtlas() {
   document.addEventListener('fullscreenchange',()=>{
     const active = !!document.fullscreenElement;
     fullscreen.innerHTML = icon(active?'exit':'full');
-    fullscreen.title = fullscreen.ariaLabel = active?'Выйти из полноэкранного режима':'На весь экран';
+    fullscreen.title = fullscreen.ariaLabel = active?t('Выйти из полноэкранного режима',"Exit full screen"):t('На весь экран',"Full screen");
   });
   document.addEventListener('keydown',e=>{
     if(about.open || document.documentElement.classList.contains('opening-active') ||

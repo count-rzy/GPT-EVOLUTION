@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="./atlas.css">
   <link rel="stylesheet" href="./opening.css">
   <title>GPT // EVOLUTION — Карта эволюции</title>
+  <script defer src="./locale.js"></script>
   <script defer src="./field.js"></script>
   <script defer src="./catalog.js"></script>
   <script defer src="./branches.js"></script>
@@ -126,12 +127,20 @@
     <p>Ответвления обозначают модели поколения. У Luna мягкий ореол, у Terra гранёное ядро, у Sol лучи, у Astra электрический контур. Разомкнутая ветвь GPT-6.1 Astra ведёт в архив.</p>
     <p>Даты и параметры сверены с публикациями OpenAI. Лимиты относятся к API. «Ленивость» у GPT-6.2 — личная оценка автора выставки.</p>
     <p>Прокручивайте карту вниз или переходите к поколению по шкале. Выберите узел на карте или откройте его через индекс. Увеличенную карту можно перемещать пальцем, мышью или стрелками. Esc возвращает к месту на карте.</p>
+    <div class="locale-switch" role="group" aria-label="Язык интерфейса">
+      <button type="button" data-locale="ru" lang="ru" aria-label="Русский">RU</button>
+      <button type="button" data-locale="en" lang="en" aria-label="English">EN</button>
+    </div>
   </dialog>
   <section id="opening" aria-labelledby="opening-title" hidden>
     <div class="opening-paper" aria-hidden="true"></div>
     <div class="opening-clouds" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <canvas aria-hidden="true"></canvas>
     <h1 id="opening-title"><img src="./mark.svg" width="29" height="24" alt=""> GPT // EVOLUTION</h1>
+    <div class="locale-switch opening-locale" role="group" aria-label="Язык интерфейса">
+      <button type="button" data-locale="ru" lang="ru" aria-label="Русский">RU</button>
+      <button type="button" data-locale="en" lang="en" aria-label="English">EN</button>
+    </div>
     <div class="opening-load">
       <div class="opening-load-label"><span id="opening-load-name">Подготовка атласа</span><output aria-hidden="true">0%</output></div>
       <progress max="100" value="0" aria-labelledby="opening-load-name"></progress>

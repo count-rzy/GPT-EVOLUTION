@@ -38,6 +38,23 @@ html.opening-active {overflow:hidden}
   font:650 clamp(12px,1.05vw,16px)/1.3 var(--mono);letter-spacing:.04em;
 }
 .opening-credit {bottom:clamp(24px,5svh,58px);color:#555f66}
+.locale-switch {
+  display:inline-flex;align-items:center;gap:2px;padding:3px;
+  border:1px solid #42474e35;background:#fbfaf6;
+}
+.opening-locale {
+  position:absolute;right:var(--margin);top:clamp(20px,calc(5svh - 3px),59px);
+}
+.locale-switch button {
+  position:relative;display:grid;place-items:center;min-width:42px;min-height:36px;
+  font:650 12px/1 var(--mono);letter-spacing:.04em;color:var(--muted);
+}
+.locale-switch button[aria-pressed="true"] {background:#e9e6df;color:var(--ink)}
+.locale-switch button[aria-pressed="true"]::after {
+  content:"";position:absolute;width:14px;height:1px;bottom:5px;background:var(--oxide);
+}
+.locale-switch button:focus-visible {outline:2px solid var(--oxide);outline-offset:-2px}
+#about .locale-switch {margin-top:13px}
 .opening-load {
   position:absolute;left:50%;top:50%;translate:-50% -50%;
   width:min(284px,calc(100% - 72px));visibility:hidden;pointer-events:none;

@@ -6,7 +6,8 @@ const Current = (() => {
   const smooth = x=>{const t=clamp(x);return t*t*(3-2*t)};
   const mix = (a,b,t)=>a+(b-a)*t;
 
-  function create(canvas,rail,nodes,tips,resetZoom) {
+  function create(canvas,rail,nodes,tips,generations,resetZoom) {
+    const {t} = Locale;
     const ctx=canvas.getContext('2d');
     const aperture=document.querySelector('#aperture');
     const bar=document.querySelector('.bar');
@@ -14,10 +15,10 @@ const Current = (() => {
     let layout, compact, sx,sy,height,view,ratio,zoom=1;
     let strips,branches, stops, reduced, start, active=-1;
     let frame=0, target=0, position=0, last=0, intro=0;
-    const buttons=Catalog.generations.map((g,i)=>{
+    const buttons=generations.map((g,i)=>{
       const button=document.createElement('button');
       button.textContent=g.version;
-      button.setAttribute('aria-label','К узлу '+g.name);
+      button.setAttribute('aria-label',t('К узлу ',"Jump to ")+g.name);
       button.onclick=e=>{
         resetZoom();
         const y=Math.max(0,stops[i]*zoom-view*.43);
