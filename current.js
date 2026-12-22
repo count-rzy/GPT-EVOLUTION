@@ -47,7 +47,6 @@ const Current = (() => {
     climate.setAttribute('aria-hidden','true');
     document.querySelector('#field').prepend(climate);
     const hues=[[239,65,76],[102,111,121],[72,217,139],[79,143,255],[255,211,63]];
-    let lastClimate='';
     let scrollFrame=0, destination=0, written=0, scrollTime=0;
     let driving=false, enabled=false;
 
@@ -221,19 +220,7 @@ const Current = (() => {
         el.setAttribute('cy',point.y);
       }
       track.style.strokeDashoffset=(1-progress)*length;
-      const midpoint=n<4 ? (stops[n]+stops[n+1])/2 : Infinity;
-      const prior=n>0 ? (stops[n-1]+stops[n])/2 : -Infinity;
-      const half=view*.34/zoom;
-      let a=n,b=n,t=0;
-      if(v>midpoint-half) {b=n+1;t=smooth((v-midpoint+half)/(half*2));}
-      else if(v<prior+half) {a=n-1;t=smooth((v-prior+half)/(half*2));}
-      const rgb=hues[a].map((c,i)=>Math.round(mix(c,hues[b][i],t)));
-      const color=rgb.join(' ');
-      if(color!==lastClimate) {
-        lastClimate=color;
-        climate.style.setProperty('--tint-rgb',color);
-        rail.style.setProperty('--signal','rgb('+color+')');
-      }
+      rail.style.setProperty('--signal','rgb('+hues[n].join(' ')+')');
       if(compact) bar.style.setProperty('--progress',clamp(y/(height*zoom-view)));
     }
 
@@ -305,6 +292,14 @@ const Current = (() => {
       stop();
       zoom=scale;reduced=quiet;
       enabled=true;
+      const colors=['#f7e9eb','#e9ebed','#e4f1e9','#e6eefb','#faf1d9'];
+      const half=Math.min(26,view*.035);
+      const bands=[colors[0]];
+      colors.slice(1).forEach((color,i)=>{
+        const seam=(stops[i]+stops[i+1])*zoom/2;
+        bands.push(colors[i]+' '+(seam-half)+'px',color+' '+(seam+half)+'px');
+      });
+      climate.style.setProperty('--bands','linear-gradient('+bands.join(',')+')');
       position=window.scrollY;
       canvas.hidden=reduced;
       intro=opening && position===0;

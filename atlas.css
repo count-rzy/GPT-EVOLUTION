@@ -569,9 +569,8 @@ html:has(dialog[open]) {overflow:hidden}
 .atlas:not([data-selected]) .zoom {position:fixed;right:clamp(17px,2.7vw,75px);bottom:calc(26px + var(--lift,0px));z-index:3}
 .hint {display:none}
 #climate {
-  position:fixed;inset:var(--bar) 0 0;pointer-events:none;
-  background:radial-gradient(ellipse at 90% 26%,rgb(var(--tint-rgb,239 65 76) / .075),transparent 67%),
-    radial-gradient(ellipse at 8% 90%,rgb(var(--tint-rgb,239 65 76) / .045),transparent 61%);
+  position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,#fff8,transparent 36%,#fff3),var(--bands,#f7e9eb);
 }
 [data-selected] #climate {display:none}
 #stops {
