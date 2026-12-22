@@ -3,10 +3,10 @@
    The plate is drawn on layout changes only. Text and hit targets live in HTML. */
 const Engraving = (() => {
   const red = '#EF414C', white = '#F2F1ED', green = '#48D98B', blue = '#4F8FFF', gold = '#FFD33F';
-  const colors = [red, white, green, blue, gold, gold];
+  const colors = [red, white, green, blue, gold, gold, '#929da6','#928b83','#c6a08e','#83858b','#899095','#90979f'];
   // Darker thread inks on aluminium. Nodes and light sources retain the
   // generation palette, including white light for the monochrome chapter.
-  const inks = ['#dc2635','#383c42','#119c58','#2564db','#e8a207','#e8a207'];
+  const inks = ['#dc2635','#383c42','#119c58','#2564db','#e8a207','#e8a207','#505c68','#67615c','#956450','#41444b','#464e54','#4d5660'];
   const tones = ['#ad1726','#202427','#03663e','#144caa','#885400','#885400'];
   // Each change of direction is an actual generation. The gaps also hold
   // the preceding generation's model branches, so the scroll is continuous.
@@ -66,6 +66,74 @@ const Engraving = (() => {
       [5,[425,3541],[306,3475,368,3512],[33,61,48,35],1]
     ]
   };
+
+  function addPrelude(plate, rise, junctions, tips, river, arms) {
+    const lift = ([x,y])=>[x,y+rise];
+    const translatePath = ([a,b,c,spread,twist])=>[
+      Array.isArray(a)?lift(a):a,Array.isArray(b)?lift(b):b,
+      [...lift(c.slice(0,2)),...lift(c.slice(2,4))],spread,twist
+    ];
+    plate.baseHeight=plate.h;
+    plate.prelude=rise;
+    plate.h+=rise;
+    plate.points=plate.points.map(lift).concat(junctions);
+    plate.earlyTips=tips;
+    plate.branches=plate.branches.slice(1).map(translatePath).concat(arms);
+    plate.river=plate.river.map(translatePath);
+    // Keep the current atlas's main path indices. The three archive runs share its canvas.
+    plate.river[0]=river[3];
+    plate.river.push(...river.slice(0,3));
+  }
+
+  const desktopTips=[[1090,184],[202,439]];
+  addPrelude(landscape,1520,[[440,270],[960,754],[389,1260]],desktopTips,[
+    [[-110,70],6,[140,50,191,286],[125,76,86,85],-1],
+    [6,7,[401,541,1118,442],[208,98,244,-79],-1],
+    [7,8,[959,1005,217,1007],[257,108,152,-99],-1],
+    [8,0,[161,1470,540,1590],[178,67,153,71],-1]
+  ],[
+    [6,desktopTips[0],[608,157,909,108],[70,48,61,43],1],
+    [6,desktopTips[1],[366,362,215,349],[46,31,22,37],1]
+  ]);
+  const phoneTips=[[309,165],[67,415]];
+  addPrelude(portrait,1240,[[118,276],[265,672],[123,1050]],phoneTips,[
+    [[-45,137],6,[20,145,47,283],[29,27,20,37],-1],
+    [6,7,[98,441,331,459],[66,49,60,38],-1],
+    [7,8,[246,850,72,886],[63,51,50,43],-1],
+    [8,0,[49,1192,170,1323],[50,37,45,36],-1]
+  ],[
+    [6,phoneTips[0],[186,191,249,145],[19,18,15,14],1],
+    [6,phoneTips[1],[92,332,51,356],[16,11,12,14],1]
+  ]);
+
+  function extendArchive(plate,rise,junctions,river) {
+    const lift=([x,y])=>[x,y+rise];
+    const shift=([a,b,c,spread,twist])=>[
+      Array.isArray(a)?lift(a):a,Array.isArray(b)?lift(b):b,
+      [...lift(c.slice(0,2)),...lift(c.slice(2,4))],spread,twist
+    ];
+    plate.h+=rise;
+    plate.prelude+=rise;
+    plate.points=plate.points.map(lift).concat(junctions);
+    plate.earlyTips=plate.earlyTips.map(lift);
+    plate.branches=plate.branches.map(shift);
+    plate.river=plate.river.map(shift);
+    plate.river[7]=river[3];
+    plate.river.push(...river.slice(0,3));
+  }
+
+  extendArchive(landscape,1540,[[396,263],[932,768],[432,1256]],[
+    [[-100,70],9,[95,62,222,286],[125,76,86,85],-1],
+    [9,10,[393,540,1052,500],[195,84,211,-89],-1],
+    [10,11,[911,1052,288,1019],[188,86,177,-81],-1],
+    [11,6,[136,1521,648,1539],[167,83,129,73],-1]
+  ]);
+  extendArchive(portrait,1260,[[119,249],[263,662],[119,1043]],[
+    [[-40,125],9,[11,136,63,249],[28,30,22,36],-1],
+    [9,10,[114,432,322,463],[65,48,55,43],-1],
+    [10,11,[244,845,61,859],[60,45,45,44],-1],
+    [11,6,[39,1258,169,1350],[54,39,43,35],-1]
+  ]);
 
   const tau = 2 * Math.PI;
   function randomStream(seed) {

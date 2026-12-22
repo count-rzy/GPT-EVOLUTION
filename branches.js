@@ -55,7 +55,8 @@ const Branches = (() => {
   function geometry(m,layout) {
     const mobile = layout===Engraving.portrait;
     if(m.g===4) return {point:layout.points[5],line:'M'+layout.points[4]+' C'+layout.river[5][2]+' '+layout.points[5]};
-    const [x,y,a,b,side=1] = tips[m.id][mobile?1:0];
+    const [x,baseY,a,b,side=1] = tips[m.id][mobile?1:0];
+    const y=baseY+layout.prelude;
     const [x0,y0] = layout.points[m.g];
     const dx=x-x0, dy=y-y0, norm=Math.hypot(dx,dy);
     const ctrl = (t,o)=>[x0+t*dx-dy*o/norm,y0+t*dy+dx*o/norm];

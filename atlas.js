@@ -12,6 +12,7 @@ function startAtlas() {
   const number = i => String(i+1).padStart(2,'0');
   const atlas = $('#atlas'), directory = $('#directory'), field = $('#field');
   const camera = $('#camera'), canvas = $('#fibres'), about = $('#about');
+  const archive=buildEarlyArchive();
   const mobileMedia = matchMedia('(max-width:800px), (max-aspect-ratio:1/1)');
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
   const finePointer = matchMedia('(hover:hover) and (pointer:fine)');
@@ -251,7 +252,11 @@ function startAtlas() {
   const current=Current.create($('#current'),$('#stops'),nodes,tips,generations,()=>{
     if(zoom!==1) magnify(-2,true);
   });
-  addEventListener('scroll',()=>{ if(mapOpen()) current.scroll() },{passive:true});
+  addEventListener('scroll',()=>{
+    if(!mapOpen() || !layout) return;
+    atlas.toggleAttribute('data-early-scroll',scrollY<entryY()-size[3]*.26);
+    current.scroll();
+  },{passive:true});
   function drawBranches() {
     $('#routes').setAttribute('viewBox','0 0 '+layout.w+' '+layout.h);
     $('#routes').innerHTML = tips.map(({m,art,marker})=>{
@@ -349,6 +354,7 @@ function startAtlas() {
     if(!moving) {
       frameBranches(k,ky,diameter);
       atlas.style.setProperty('--length',Math.round(zoom*h)+'px');
+      atlas.style.setProperty('--entry-top',entryY()+'px');
     }
     camera.style.transform = translate(tx,ty,k,ky);
     atlas.toggleAttribute('data-zoomed',zoom>1 && selected<0);
@@ -368,7 +374,8 @@ function startAtlas() {
     // On ultrawide displays the diagonal threads need a little more vertical
     // room to gain the same length as the steeper threads on narrower screens.
     const wideAllowance=mobile ? 0 : Math.max(0,3.4-baseHeight/w)/6;
-    const h=Math.round(baseHeight*(1.75+wideAllowance));
+    const plate=mobile?Engraving.portrait:Engraving.landscape;
+    const h=Math.round(baseHeight*(1.75+wideAllowance)*plate.h/plate.baseHeight);
     if(!w) return;
     const changed=size[0]!==w || size[1]!==h || size[2]!==mobile || size[3]!==view;
     if(changed) {
@@ -377,10 +384,11 @@ function startAtlas() {
       offset=[0,0];zoom=1;
       size=[w,h,mobile,view];
       atlas.style.setProperty('--height',h+'px');
-      layout = mobile ? Engraving.portrait : Engraving.landscape;
+      layout=plate;
       $('#trace').setAttribute('viewBox','0 0 '+layout.w+' '+layout.h);
       unit = Math.min(w/layout.w,h/layout.h);
       drawBranches();
+      archive.place(layout);
       Engraving.render(canvas,layout,w,h,Math.max(mobile ? 2 : 1.4,window.devicePixelRatio));
       current.prepare(layout,w,h,view);
       if(anchor && mapOpen()) {
@@ -391,6 +399,10 @@ function startAtlas() {
     if(selected<0 || changed) placeNodes(w,h);
     position();
     if(changed && mapOpen()) current.show(zoom,reduced.matches);
+  }
+
+  function entryY() {
+    return size[1]*layout.prelude/layout.h*zoom;
   }
 
   function locationOnMap() {
@@ -404,13 +416,13 @@ function startAtlas() {
       history.replaceState({list:window.scrollY,place:remembered},'');
     }
   }
-  function restorePlace(previous,old,initial) {
+  function restorePlace(previous,old,initial,earlyRecord,jumpEarly) {
     const place=history.state?.place || remembered;
     const [w,h,,view]=size;
     const node=previous ? Branches.geometry(previous,layout).point : layout.points[old];
-    zoom=place?.width===w ? place.zoom : 1;
+    zoom=jumpEarly?1:place?.width===w?place.zoom:1;
     offset=clampOffset((place?.x || 0)*w);
-    let y=(place?.part || 0)*h*zoom;
+    let y=place?place.part*h*zoom:entryY();
     // A direct link may have no prior stop on the map.
     if(node && !place) {
       const x=node[0]*w/layout.w*zoom;
@@ -418,9 +430,14 @@ function startAtlas() {
       y=point-view*.45;
       if(x+offset[0]<0 || x+offset[0]>w) offset=clampOffset(w/2-x);
     }
+    if(jumpEarly || (earlyRecord && (!history.state?.archiveVisit || history.state.archiveFromIndex))) {
+      const point=jumpEarly?layout.points[8]:archive.point(earlyRecord,layout);
+      y=point[1]*h/layout.h*zoom-view*.44;
+    }
     placeNodes(w,h);
     position();
     window.scrollTo(0,y);
+    atlas.toggleAttribute('data-early-scroll',y<entryY()-view*.26);
     current.show(zoom,reduced.matches,initial);
   }
 
@@ -446,7 +463,9 @@ function startAtlas() {
     const old = selected, previous = active;
     const directoryWasOpen = !directory.hidden;
     const index = location.hash==='#index';
-    const travel = !initial && !directoryWasOpen && !index && !keyboard && !reduced.matches;
+    const earlyRecord=archive.find(location.hash);
+    const jumpEarly=location.hash==='#early-gpt';
+    const travel = !initial && !directoryWasOpen && !index && !earlyRecord && !jumpEarly && !keyboard && !reduced.matches;
     const from = travel ? snapshot() : null;
     clearHighlight();
     stopMotion();
@@ -469,12 +488,14 @@ function startAtlas() {
     if(detail) atlas.style.setProperty('--accent',Engraving.tones[selected]);
     if(active) $('#dossier').innerHTML = Records.dossier(active);
     else if(detail) chapter(selected);
-    const title = index ? t('Индекс',"Index") : active ? active.name : detail ? name(selected) : t('Карта эволюции',"Evolution map");
+    const title = earlyRecord?.name || (index ? t('Индекс',"Index") : active ? active.name : detail ? name(selected) : t('Карта эволюции',"Evolution map"));
     document.title = 'GPT // EVOLUTION — '+title;
     if(about.open) about.close();
+    if(!earlyRecord && archive.dialog.open) archive.dialog.close();
     window.scrollTo(0,index ? history.state?.list || 0 : 0);
     resize();
-    if(mapOpen()) restorePlace(previous,old,initial);
+    if(mapOpen()) restorePlace(previous,old,initial,earlyRecord,jumpEarly);
+    if(earlyRecord) archive.show(earlyRecord);
     if(from && atlas.classList.contains('travel')) fly(from);
     if(!initial) {
       const focus = index ? $('#directory-title') : detail ? $('.reading article:not([hidden]) h1')
@@ -546,7 +567,7 @@ function startAtlas() {
     fullscreen.title = fullscreen.ariaLabel = active?t('Выйти из полноэкранного режима',"Exit full screen"):t('На весь экран',"Full screen");
   });
   document.addEventListener('keydown',e=>{
-    if(about.open || document.documentElement.classList.contains('opening-active') ||
+    if(about.open || archive.dialog.open || document.documentElement.classList.contains('opening-active') ||
        e.ctrlKey || e.metaKey || e.altKey) return;
     if(e.key==='Escape') {
       if(selected>=0 || !directory.hidden) {
@@ -569,13 +590,23 @@ function startAtlas() {
     event.preventDefault();
     if(link.hasAttribute('data-home') && selected<0 && directory.hidden) {
       magnify(-2,event.detail===0);
-      window.scrollTo({top:0,behavior:reduced.matches || !event.detail?'instant':'smooth'});
+      window.scrollTo({top:entryY(),behavior:reduced.matches || !event.detail?'instant':'smooth'});
       return;
     }
     if(location.hash===link.hash) return;
     savePlace();
-    history.pushState(null,'',link.hash);
+    const nextRecord=archive.find(link.hash);
+    history.pushState(nextRecord?{archiveVisit:!archive.dialog.open,archiveFromIndex:!directory.hidden,place:remembered}:null,'',link.hash);
     route(false,event.detail===0);
+  });
+  archive.dialog.addEventListener('close',()=>{
+    if(!archive.find(location.hash)) return;
+    if(history.state?.archiveVisit) history.back();
+    else {
+      savePlace();
+      history.replaceState(history.state,'','#map');
+      route(false,true);
+    }
   });
   history.scrollRestoration='manual';
   addEventListener('atlas:uncover',()=>{

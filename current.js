@@ -110,7 +110,7 @@ const Current = (() => {
       compact=layout===Engraving.portrait;
       height=h; view=viewport;
       sx=w/layout.w;sy=h/layout.h;
-      stops=layout.points.map(p=>p[1]*sy);
+      stops=layout.points.slice(0,6).map(p=>p[1]*sy);
       const pixels=view*1.18;
       // Keep the stationary fine lines at full quality. Limit the extra
       // moving highlights to roughly one million pixels of backing store.
@@ -306,7 +306,8 @@ const Current = (() => {
       enabled=true;
       const colors=['#f7e9eb','#e9ebed','#e4f1e9','#e6eefb','#faf1d9'];
       const half=Math.min(26,view*.035);
-      const bands=[colors[0]];
+      const entry=layout.prelude*sy*zoom;
+      const bands=['#edecef','#eee9e5 '+(entry*.72)+'px',colors[0]+' '+(entry+view*.15)+'px'];
       colors.slice(1).forEach((color,i)=>{
         const seam=(stops[i]+stops[i+1])*zoom/2;
         bands.push(colors[i]+' '+(seam-half)+'px',color+' '+(seam+half)+'px');
@@ -315,7 +316,7 @@ const Current = (() => {
       magnetic.show(quiet);
       position=window.scrollY;
       canvas.hidden=reduced;
-      intro=opening && position===0;
+      intro=opening && Math.abs(position-entry)<2;
       start=last=performance.now();
       scroll();
     }

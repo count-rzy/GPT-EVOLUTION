@@ -8,6 +8,7 @@
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./atlas.css">
   <link rel="stylesheet" href="./opening.css">
+  <link rel="stylesheet" href="./early.css">
   <title>GPT // EVOLUTION — Карта эволюции</title>
   <script defer src="./locale.js"></script>
   <script defer src="./field.js"></script>
@@ -15,6 +16,7 @@
   <script defer src="./branches.js"></script>
   <script defer src="./current.js"></script>
   <script defer src="./records.js"></script>
+  <script defer src="./early.js"></script>
   <script defer src="./atlas.js"></script>
   <script defer src="./opening.js"></script>
 </head>
@@ -73,10 +75,12 @@
           <canvas id="aperture" aria-hidden="true"></canvas>
           <div id="signatures" aria-hidden="true"></div>
           <div id="nodes"></div>
+          <nav id="early-nodes" aria-label="Ранние GPT-5"></nav>
         </div>
         <div class="intro">
           <h1>Карта <em>эволюции</em></h1>
           <p>Интерактивный атлас поколений GPT</p>
+          <a class="early-entry" href="#early-gpt"></a>
         </div>
         <svg id="connector" aria-hidden="true"><path pathLength="1"/><circle r="3"/></svg>
         <a class="back" href="#map" data-home hidden><svg class="icon reverse"><use href="#i-arrow"/></svg>Вся карта</a>
@@ -131,6 +135,10 @@
       <button type="button" data-locale="ru" lang="ru" aria-label="Русский">RU</button>
       <button type="button" data-locale="en" lang="en" aria-label="English">EN</button>
     </div>
+  </dialog>
+  <dialog id="early-record" aria-labelledby="early-title">
+    <form method="dialog"><button class="square" aria-label="Закрыть"><svg class="icon"><use href="#i-close"/></svg></button></form>
+    <article></article>
   </dialog>
   <section id="opening" aria-labelledby="opening-title" hidden>
     <div class="opening-paper" aria-hidden="true"></div>
