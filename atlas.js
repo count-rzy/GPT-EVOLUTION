@@ -264,7 +264,7 @@
   function frameBranches(k,ky,diameter) {
     const mobile = mobileMedia.matches;
     atlas.style.setProperty('--aspect',k/ky);
-    const small = mobile ? Math.max(62,Math.min(112,unit*78)) : Math.min(152,Math.max(84,unit*118));
+    const small = mobile ? Math.max(62,Math.min(112,unit*78)) : Math.min(112,Math.max(64,unit*86));
     for(const [i,{m,art,marker}] of tips.entries()) {
       const focus = m===active;
       const mute = selected>=0 && (active ? !focus : selected!==m.g);

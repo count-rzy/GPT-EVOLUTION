@@ -656,3 +656,16 @@ html:has(dialog[open]) {overflow:hidden}
 }
 
 
+/* Keep the overview's lettering quiet relative to the full-width drawing. */
+@media(min-width:801px) and (aspect-ratio > 1/1) {
+  .atlas:not([data-selected]) .intro {top:clamp(24px,4svh,52px)}
+  .atlas:not([data-selected]) .intro h1 {font-size:clamp(29px,2.65vw,52px)}
+  .atlas:not([data-selected]) .intro p {font-size:clamp(13px,1.02vw,17px)}
+  .atlas:not([data-selected]) .label strong {font-size:clamp(26px,2.45vw,48px)}
+  .atlas:not([data-selected]) .label small {font-size:clamp(10px,.78vw,14px)}
+  .atlas:not([data-selected]) .node:last-child strong {font-size:clamp(58px,5.1vw,105px)}
+  .atlas:not([data-selected]) .branch {font-size:clamp(15px,1.2vw,22px)}
+  .branch .model-note {font-size:clamp(11px,.85vw,15px)}
+}
+
+
