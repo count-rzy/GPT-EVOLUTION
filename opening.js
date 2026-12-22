@@ -10,6 +10,8 @@
 
   const opening = document.querySelector('#opening');
   const entry = opening.querySelector('.opening-entry');
+  const meter = opening.querySelector('progress');
+  const percent = opening.querySelector('.opening-load output');
   const canvas = opening.querySelector('canvas');
   const ctx = canvas.getContext('2d');
   const quiet = matchMedia('(prefers-reduced-motion:reduce)');
@@ -97,6 +99,11 @@
   function tick(now) {
     if(phase==='forming') {
       const progress=clamp((now-openingAt)/duration);
+      const value=Math.floor(progress*100);
+      if(meter.value!==value) {
+        meter.value=value;
+        percent.textContent=value+'%';
+      }
       if(progress===1) {ready();return;}
       paint(progress,0);
     } else if(phase==='leaving') {

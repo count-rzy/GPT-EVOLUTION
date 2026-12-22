@@ -38,6 +38,23 @@ html.opening-active {overflow:hidden}
   font:650 clamp(12px,1.05vw,16px)/1.3 var(--mono);letter-spacing:.04em;
 }
 .opening-credit {bottom:clamp(24px,5svh,58px);color:#555f66}
+.opening-load {
+  position:absolute;left:50%;top:50%;translate:-50% -50%;
+  width:min(284px,calc(100% - 72px));visibility:hidden;pointer-events:none;
+}
+[data-opening="forming"] .opening-load {visibility:visible}
+.opening-load-label {
+  display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+  font-size:12px;font-weight:600;
+}
+.opening-load-label output {color:var(--oxide);font-variant-numeric:tabular-nums}
+.opening-load progress {
+  display:block;margin-top:11px;width:100%;height:3px;border:0;border-radius:0;
+  appearance:none;background:#45464c25;color:var(--oxide);accent-color:var(--oxide);
+}
+.opening-load progress::-webkit-progress-bar {background:#45464c25}
+.opening-load progress::-webkit-progress-value {background:var(--oxide)}
+.opening-load progress::-moz-progress-bar {background:var(--oxide)}
 .opening-entry {
   position:absolute;left:50%;top:50%;translate:-50% -50%;
   display:grid;place-items:center;width:clamp(106px,12vw,150px);
